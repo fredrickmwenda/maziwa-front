@@ -1,0 +1,9 @@
+/* App frame: header, tab navigation, main column, subscription banner */
+header { background:var(--green); color:#fff; padding:14px 20px; display:flex; justify-content:space-between; align-items:center; }
+nav { display:flex; gap:4px; padding:8px 16px; flex-wrap:wrap; border-bottom:1px solid var(--line); }
+nav button { background:none; border:0; padding:8px 12px; cursor:pointer; border-radius:6px; }
+nav button.on { background:var(--green); color:#fff; }
+main { max-width:960px; margin:0 auto; padding:20px 16px; }
+.banner { padding:10px 20px; background:#fff3d6; border-bottom:1px solid #e6cf92; font-size:.95rem; }
+.banner.bad { background:#fbe0d6; border-color:#e3a58c; }
+header select { padding:6px; }

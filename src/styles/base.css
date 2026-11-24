@@ -1,0 +1,10 @@
+/* Element defaults: reset, typography, tables and form controls */
+:root { --green:#2f6b3f; --cream:#f6f4ee; --ink:#1d2a22; --line:#d9d6ca; --warn:#b4531f; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: Georgia, "Times New Roman", serif; background:var(--cream); color:var(--ink); }
+button, input, select { font: inherit; }
+table { width:100%; border-collapse:collapse; background:#fff; margin:10px 0 24px; }
+th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); font-size:.95rem; }
+form { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 20px; align-items:end; }
+label { display:flex; flex-direction:column; font-size:.85rem; gap:3px; }
+input, select { padding:8px; border:1px solid var(--line); border-radius:6px; min-width:130px; }

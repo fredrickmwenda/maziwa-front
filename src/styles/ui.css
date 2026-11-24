@@ -1,0 +1,32 @@
+/* UI primitives: buttons, cards, stat tiles, feedback text, permission grids */
+.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:20px; }
+.stat, .panel { background:#fff; border:1px solid var(--line); border-radius:8px; padding:14px; }
+.stat b { display:block; font-size:1.5rem; }
+.btn { background:var(--green); color:#fff; border:0; padding:9px 16px; border-radius:6px; cursor:pointer; }
+.btn.alt { background:#fff; color:var(--green); border:1px solid var(--green); }
+.err { color:var(--warn); } .ok { color:var(--green); }
+.unread { border-left:4px solid var(--green); }
+.card { max-width:380px; margin:60px auto; background:#fff; padding:24px; border-radius:10px; border:1px solid var(--line); }
+.card form { flex-direction:column; align-items:stretch; }
+.plans { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin:10px 0 20px; }
+.hint { font-size:.85rem; opacity:.75; }
+.perms { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:4px 12px; margin:8px 0; }
+.perms label { flex-direction:row; align-items:center; gap:6px; font-size:.9rem; }
+.perms input { min-width:0; }
+.rolebox { background:#fff; border:1px solid var(--line); border-radius:8px; padding:12px; margin-bottom:12px; }
+
+.subtabs { display:flex; gap:4px; flex-wrap:wrap; margin:0 0 16px; border-bottom:1px solid var(--line); }
+.subtabs button { background:none; border:0; padding:8px 14px; cursor:pointer; border-bottom:3px solid transparent; }
+.subtabs button.on { border-bottom-color:var(--green); font-weight:bold; }
+.warn { background:#fff3d6; border:1px solid #e6cf92; padding:8px 12px; border-radius:6px; }
+.tag { font-size:.75rem; padding:1px 6px; border-radius:10px; background:#e8e4d6; }
+.tag.bad { background:#fbe0d6; color:var(--warn); }
+.tag.good { background:#dcefdc; color:var(--green); }
+.check { flex-direction:row; align-items:center; gap:6px; }
+.check input { min-width:0; }
+.bars { margin:12px 0 20px; }
+.bar-row { display:grid; grid-template-columns:150px 1fr 90px; gap:8px; align-items:center; margin:4px 0; font-size:.9rem; }
+.bar-track { background:#e8e4d6; border-radius:4px; height:14px; display:block; }
+.bar { background:var(--green); height:14px; border-radius:4px; display:block; }
+.bar.neg { background:var(--warn); }
+.bar-value { text-align:right; }
