@@ -5,8 +5,10 @@ import { kes, today } from "@/utils/format";
 import { EXPENSE_CATS } from "@/constants";
 import { Button, Message, StatCard } from "@/components/ui";
 import { useAuth } from "@/context/AuthContext";
+import { useDialogs } from "@/context/DialogContext";
 
 export default function ExpensesPage() {
+  const dlg = useDialogs();
   const { can } = useAuth();
   const manage = can("expenses.manage");
   const [rng, setRng] = useState({});
@@ -20,7 +22,10 @@ export default function ExpensesPage() {
     try { await api("expenses/", "POST", f); e.target.reset(); setF({ category: "OTHER", date: today() }); setM({ text: "Expense saved" }); load(); }
     catch (er) { setM({ err: 1, text: er.message }); }
   };
-  const del = async (id) => { try { await api(`expenses/${id}/`, "DELETE"); load(); } catch (er) { setM({ err: 1, text: er.message }); } };
+  const del = async (id) => {
+    if (!(await dlg.confirm({ title: "Delete this expense?", message: "It will be removed from your records and reports.", confirmText: "Delete", danger: true }))) return;
+    try { await api(`expenses/${id}/`, "DELETE"); load(); } catch (er) { setM({ err: 1, text: er.message }); }
+  };
   return (<>
     {manage && (<>
       <h3>Record expense</h3>
@@ -45,11 +50,11 @@ export default function ExpensesPage() {
         <StatCard label="Total expenses">{kes(sum.total)}</StatCard>
         {sum.by_category.map((c) => <StatCard key={c.category} label={c.label}>{kes(c.total)}</StatCard>)}
       </div>)}
-    <table>
+    <div className="table-wrap"><table>
       <thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Paid to</th><th>Amount</th>{manage && <th />}</tr></thead>
       <tbody>{rows.map((x) => (
         <tr key={x.id}><td>{x.date}</td><td>{x.category_label}</td><td>{x.description}</td><td>{x.paid_to}</td><td>{kes(x.amount)}</td>
           {manage && <td>{!x.payroll && <Button variant="alt" onClick={() => del(x.id)}>Delete</Button>}</td>}</tr>))}</tbody>
-    </table>
+    </table></div>
   </>);
 }

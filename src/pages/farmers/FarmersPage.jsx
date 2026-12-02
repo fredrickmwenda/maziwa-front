@@ -10,6 +10,8 @@ export default function FarmersPage() {
   const manage = can("farmers.manage");
   const [rows, load] = useList("farmers/");
   const [routes] = useList(can("routes.view") ? "routes/" : null);
+  const [q, setQ] = useState("");
+  const shown = rows.filter((r) => `${r.member_no} ${r.full_name} ${r.phone} ${r.route_name}`.toLowerCase().includes(q.toLowerCase()));
   const [f, set, setF] = useForm(); const [m, setM] = useState();
   const add = async (e) => {
     e.preventDefault();
@@ -33,14 +35,15 @@ export default function FarmersPage() {
       </form>
       <Message m={m} />
     </>)}
-    <table>
+    <input className="search" type="search" aria-label="Search farmers" placeholder="Search by name, phone, number or route" value={q} onChange={(e) => setQ(e.target.value)} />
+    <div className="table-wrap"><table>
       <thead><tr><th>No.</th><th>Name</th><th>Phone</th><th>Route</th><th>Credit owed</th></tr></thead>
-      <tbody>{rows.map((r) => (
+      <tbody>{shown.map((r) => (
         <tr key={r.id}><td>{r.member_no}</td><td>{r.full_name}</td><td>{r.phone}</td>
           <td>{manage && routes.length > 0
             ? <select value={r.route || ""} onChange={(e) => move(r, e.target.value)}><option value="">None</option>{routes.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
             : r.route_name || "-"}</td>
           <td>{kes(r.credit_balance)}</td></tr>))}</tbody>
-    </table>
+    </table></div>
   </>);
 }

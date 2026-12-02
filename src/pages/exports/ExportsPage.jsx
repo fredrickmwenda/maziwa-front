@@ -37,11 +37,11 @@ export default function ExportsPage() {
       </form>
     </>)}
     <h3>Export your data</h3>
-    <table><thead><tr><th>Data</th><th>Download</th></tr></thead>
+    <div className="table-wrap"><table><thead><tr><th>Data</th><th>Download</th></tr></thead>
       <tbody>{sets.map(([d, l]) => <tr key={d}><td>{l}</td><td><ExportButtons dataset={d} params={params} /></td></tr>)}
         {can("team.manage") && <tr><td><b>Everything (one ZIP of CSV files)</b><div className="hint">Your complete records, for your own backup.</div></td>
           <td><Button onClick={() => download(`export/all/?fmt=zip${params}`, "all-data.zip").catch((e) => setErr(e.message))}>Download ZIP</Button></td></tr>}
-      </tbody></table>
+      </tbody></table></div>
     {err && <p className="err">{err}</p>}
   </>);
 }

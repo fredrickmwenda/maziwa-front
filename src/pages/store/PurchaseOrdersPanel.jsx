@@ -2,12 +2,14 @@ import { useState } from "react";
 import { api } from "@/api";
 import { useList } from "@/hooks";
 import { day, kes } from "@/utils/format";
-import { Button, Message } from "@/components/ui";
+import { Button, Message, StatusTag } from "@/components/ui";
+import { useDialogs } from "@/context/DialogContext";
 
 const BLANK = { product: "", quantity: "", unit_cost: "" };
 
 /** Order stock from a feed mill; receiving it adds the stock and records the cost as an expense. */
 export default function PurchaseOrdersPanel() {
+  const dlg = useDialogs();
   const [orders, load] = useList("purchase-orders/");
   const [products, reloadP] = useList("products/");
   const [mills] = useList("mills/");
@@ -23,8 +25,11 @@ export default function PurchaseOrdersPanel() {
       setLines([{ ...BLANK }]); setHead({ mill: "", expected_on: "", notes: "" }); setM({ text: "Purchase order created." }); load();
     });
   };
-  const receive = (po) => { if (confirm(`Receive ${po.reference}? Stock goes up and ${kes(po.total)} is recorded as a Feed purchase expense.`)) run(async () => { await api(`purchase-orders/${po.id}/receive/`, "POST"); load(); reloadP(); setM({ text: `${po.reference} received.` }); }); };
-  const cancel = (po) => run(async () => { await api(`purchase-orders/${po.id}/cancel/`, "POST"); load(); });
+  const receive = async (po) => { if (await dlg.confirm({ title: `Receive ${po.reference}?`, message: `Stock goes up and ${kes(po.total)} is recorded as a Feed purchase expense.`, confirmText: "Receive" })) run(async () => { await api(`purchase-orders/${po.id}/receive/`, "POST"); load(); reloadP(); setM({ text: `${po.reference} received.` }); }); };
+  const cancel = async (po) => {
+    if (await dlg.confirm({ title: `Cancel ${po.reference}?`, message: "The order is marked cancelled. No stock is added.", confirmText: "Cancel order", danger: true }))
+      run(async () => { await api(`purchase-orders/${po.id}/cancel/`, "POST"); load(); });
+  };
   return (<>
     <h3>New purchase order</h3>
     <form onSubmit={create}>
@@ -44,12 +49,12 @@ export default function PurchaseOrdersPanel() {
       <Button>Create order</Button>
     </form>
     <Message m={m} />
-    <table>
+    <div className="table-wrap"><table>
       <thead><tr><th>Order</th><th>Mill</th><th>Items</th><th>Total</th><th>Status</th><th /></tr></thead>
       <tbody>{orders.map((po) => (
         <tr key={po.id}><td>{po.reference}<div className="hint">{day(po.ordered_on)}{po.expected_on && `, expected ${po.expected_on}`}</div></td><td>{po.mill_name || "-"}</td>
-          <td>{po.lines.map((l) => `${l.product_name} x ${l.quantity}`).join(", ")}</td><td>{kes(po.total)}</td><td>{po.status}</td>
+          <td>{po.lines.map((l) => `${l.product_name} x ${l.quantity}`).join(", ")}</td><td>{kes(po.total)}</td><td><StatusTag status={po.status} /></td>
           <td>{po.status === "ORDERED" && <><Button onClick={() => receive(po)}>Receive</Button>{" "}<Button variant="alt" onClick={() => cancel(po)}>Cancel</Button></>}</td></tr>))}</tbody>
-    </table>
+    </table></div>
   </>);
 }

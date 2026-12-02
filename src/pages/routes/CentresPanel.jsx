@@ -29,12 +29,12 @@ export default function CentresPanel() {
       </form>
       <Message m={m} />
     </>)}
-    <table>
+    <div className="table-wrap"><table>
       <thead><tr><th>Centre</th><th>Location</th><th>Phone</th><th>Capacity</th><th>Cooling</th><th>Routes</th><th /></tr></thead>
       <tbody>{rows.map((c) => (
         <tr key={c.id}><td>{c.name}{!c.is_active && <span className="tag bad"> closed</span>}</td><td>{c.location}</td><td>{c.phone}</td>
           <td>{c.capacity_litres ?? "-"}</td><td>{c.has_cooling ? "Yes" : "No"}</td><td>{c.routes ?? ""}</td>
           <td>{manage && <Button variant="alt" onClick={() => toggle(c)}>{c.is_active ? "Close" : "Reopen"}</Button>}</td></tr>))}</tbody>
-    </table>
+    </table></div>
   </>);
 }

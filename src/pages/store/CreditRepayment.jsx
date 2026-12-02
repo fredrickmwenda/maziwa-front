@@ -32,7 +32,7 @@ export default function CreditRepayment({ farmers, onDone }) {
       {!k && can("credit.collect") && <Button type="button" variant="alt" onClick={cash}>Record cash instead</Button>}
     </form>
     <Message m={m} />
-    {ledger.length > 0 && <table><thead><tr><th>Date</th>{!k && <th>Farmer</th>}<th>Amount</th><th>Method</th><th>Ref</th></tr></thead>
-      <tbody>{ledger.map((x) => <tr key={x.id}><td>{day(x.created)}</td>{!k && <td>{x.farmer_name}</td>}<td>{kes(x.amount)}</td><td>{x.method}</td><td>{x.reference}</td></tr>)}</tbody></table>}
+    {ledger.length > 0 && <div className="table-wrap"><table><thead><tr><th>Date</th>{!k && <th>Farmer</th>}<th>Amount</th><th>Method</th><th>Ref</th></tr></thead>
+      <tbody>{ledger.map((x) => <tr key={x.id}><td>{day(x.created)}</td>{!k && <td>{x.farmer_name}</td>}<td>{kes(x.amount)}</td><td>{x.method}</td><td>{x.reference}</td></tr>)}</tbody></table></div>}
   </>);
 }

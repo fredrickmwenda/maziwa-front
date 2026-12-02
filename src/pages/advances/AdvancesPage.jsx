@@ -2,13 +2,15 @@ import { useEffect, useState } from "react";
 import { api } from "@/api";
 import { useForm, useList } from "@/hooks";
 import { day, kes } from "@/utils/format";
-import { Button, Message } from "@/components/ui";
+import { Button, Message, StatusTag } from "@/components/ui";
 import { useAuth } from "@/context/AuthContext";
+import { useDialogs } from "@/context/DialogContext";
 
 const LABEL = { REQUESTED: "Waiting for approval", APPROVED: "Approved, not yet paid", PROCESSING: "Sending via M-Pesa...",
   DISBURSED: "Paid out, being recovered", CLEARED: "Fully repaid", REJECTED: "Declined" };
 
 export default function AdvancesPage() {
+  const dlg = useDialogs();
   const { can, isFarmer: k } = useAuth();
   const manage = can("advances.manage");
   const [rows, load] = useList("advances/");
@@ -20,9 +22,17 @@ export default function AdvancesPage() {
 
   const run = async (fn) => { try { await fn(); load(); } catch (er) { setM({ err: 1, text: er.message }); } };
   const request = (e) => { e.preventDefault(); run(async () => { await api("advances/request/", "POST", f); setF({}); e.target.reset(); setM({ text: "Request sent." }); }); };
-  const decide = (a, what) => { const note = prompt(what === "approve" ? "Note (optional)" : "Reason for declining (optional)"); if (note !== null) run(() => api(`advances/${a.id}/${what}/`, "POST", { note })); };
+  const decide = async (a, what) => {
+    const r = await dlg.ask({ title: what === "approve" ? `Approve ${kes(a.principal)} for ${a.farmer_name}?` : `Decline ${a.farmer_name}'s request?`, confirmText: what === "approve" ? "Approve" : "Decline",
+      fields: [{ name: "note", label: what === "approve" ? "Note (optional)" : "Reason (optional, the farmer will see it)" }] });
+    if (r) run(() => api(`advances/${a.id}/${what}/`, "POST", r));
+  };
   const mpesa = (a) => run(async () => { const r = await api(`advances/${a.id}/pay_mpesa/`, "POST"); setM({ text: r.message }); });
-  const cash = (a) => { const reference = prompt("Reference (receipt or bank ref), optional"); if (reference !== null) run(() => api(`advances/${a.id}/mark_paid/`, "POST", { method: "CASH", reference })); };
+  const cash = async (a) => {
+    const r = await dlg.ask({ title: `Mark ${kes(a.principal)} as paid to ${a.farmer_name}`, message: "Use this when you gave the money in cash or by bank.", confirmText: "Mark paid",
+      fields: [{ name: "reference", label: "Receipt or bank reference (optional)" }] });
+    if (r) run(() => api(`advances/${a.id}/mark_paid/`, "POST", { method: "CASH", reference: r.reference }));
+  };
   const saveRules = (e) => { e.preventDefault(); run(async () => { setCfg(await api("advances/settings/", "PUT", rules)); setM({ text: "Rules saved." }); }); };
 
   return (<>
@@ -47,15 +57,15 @@ export default function AdvancesPage() {
       </form>
     </>)}
     <h3>{k ? "My advances" : "Advances and loans"}</h3>
-    <table>
+    <div className="table-wrap"><table>
       <thead><tr><th>Requested</th>{!k && <th>Farmer</th>}<th>Amount</th><th>To repay</th><th>Still owed</th><th>Status</th><th /></tr></thead>
       <tbody>{rows.map((a) => (
         <tr key={a.id}><td>{day(a.requested_at)}<div className="hint">{a.reason}</div></td>{!k && <td>{a.farmer_name}</td>}
           <td>{kes(a.principal)}</td><td>{kes(a.total_due)}</td><td>{kes(a.balance)}</td>
-          <td>{LABEL[a.status] || a.status}{a.note && <div className="hint">{a.note}</div>}</td>
+          <td><StatusTag status={a.status} labels={LABEL} />{a.note && <div className="hint">{a.note}</div>}</td>
           <td>{manage && a.status === "REQUESTED" && <><Button onClick={() => decide(a, "approve")}>Approve</Button>{" "}<Button variant="alt" onClick={() => decide(a, "reject")}>Decline</Button></>}
             {manage && a.status === "APPROVED" && <><Button onClick={() => mpesa(a)}>Pay via M-Pesa</Button>{" "}<Button variant="alt" onClick={() => cash(a)}>Paid in cash</Button></>}
             {manage && a.status === "PROCESSING" && <Button variant="alt" onClick={() => cash(a)}>Mark paid</Button>}</td></tr>))}</tbody>
-    </table>
+    </table></div>
   </>);
 }

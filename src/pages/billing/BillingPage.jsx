@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { api, waitTx } from "@/api";
 import { day, kes } from "@/utils/format";
-import { Button, Message } from "@/components/ui";
+import { Button, Message, StatusTag } from "@/components/ui";
 import { useAuth } from "@/context/AuthContext";
+import { useDialogs } from "@/context/DialogContext";
 
 export default function BillingPage() {
+  const dlg = useDialogs();
   const { me, reload: reloadMe } = useAuth();
   const [d, setD] = useState({ plans: [], invoices: [] });
   const [m, setM] = useState();
@@ -18,8 +20,10 @@ export default function BillingPage() {
     } catch (er) { setM({ err: 1, text: er.message }); }
   };
   const pay = async (inv) => {
-    const phone = prompt("M-Pesa phone number to charge (e.g. 0712345678)");
-    if (!phone) return;
+    const r0 = await dlg.ask({ title: `Pay ${inv.plan} plan`, message: `KES ${inv.amount} will be requested on this phone. Enter your M-Pesa PIN when it appears.`, confirmText: "Send request",
+      fields: [{ name: "phone", label: "M-Pesa phone number", type: "tel", placeholder: "0712345678", required: true }] });
+    if (!r0) return;
+    const phone = r0.phone;
     try {
       const r = await api("billing/pay/", "POST", { invoice: inv.id, phone });
       setM({ text: r.message });
@@ -38,10 +42,10 @@ export default function BillingPage() {
       </div>))}</div>
     <Message m={m} />
     <h3>Invoices</h3>
-    <table><thead><tr><th>No.</th><th>Plan</th><th>Amount</th><th>Status</th><th>Date</th><th /></tr></thead>
+    <div className="table-wrap"><table><thead><tr><th>No.</th><th>Plan</th><th>Amount</th><th>Status</th><th>Date</th><th /></tr></thead>
       <tbody>{d.invoices.map((i) => (
-        <tr key={i.id}><td>INV{i.id}</td><td>{i.plan}</td><td>{kes(i.amount)}</td><td>{i.status === "PAID" ? "Paid" : "Awaiting payment"}</td><td>{day(i.created)}</td>
+        <tr key={i.id}><td>INV{i.id}</td><td>{i.plan}</td><td>{kes(i.amount)}</td><td><StatusTag status={i.status} labels={{ PENDING: "Awaiting payment" }} /></td><td>{day(i.created)}</td>
           <td>{i.status !== "PAID" && <Button onClick={() => pay(i)}>Pay with M-Pesa</Button>}
-            {i.status !== "PAID" && <div className="hint">or Paybill {i.paybill}, account {i.account}</div>}</td></tr>))}</tbody></table>
+            {i.status !== "PAID" && <div className="hint">or Paybill {i.paybill}, account {i.account}</div>}</td></tr>))}</tbody></table></div>
   </>);
 }

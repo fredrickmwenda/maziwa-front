@@ -31,14 +31,14 @@ export default function RoutesPanel() {
       </form>
       <Message m={m} />
     </>)}
-    <table>
+    <div className="table-wrap"><table>
       <thead><tr><th>Route</th><th>Farmers</th><th>Centre</th><th>Transporter</th><th>Active</th></tr></thead>
       <tbody>{rows.map((r) => (
         <tr key={r.id}><td>{r.name}<div className="hint">{r.description}</div></td><td>{r.farmers}</td>
           <td>{manage ? <select value={r.centre || ""} onChange={(e) => patch(r, { centre: pick(e.target.value) })}><option value="">None</option>{centres.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select> : r.centre_name || "-"}</td>
           <td>{manage ? <select value={r.transporter || ""} onChange={(e) => patch(r, { transporter: pick(e.target.value) })}><option value="">None</option>{transporters.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select> : r.transporter_name || "-"}</td>
           <td>{manage ? <input type="checkbox" checked={r.is_active} onChange={(e) => patch(r, { is_active: e.target.checked })} /> : r.is_active ? "Yes" : "No"}</td></tr>))}</tbody>
-    </table>
+    </table></div>
     <p className="hint">Put farmers on a route from the Farmers screen.</p>
   </>);
 }

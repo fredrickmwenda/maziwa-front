@@ -24,8 +24,8 @@ export default function HealthPanel() {
     {held.length > 0 && <p className="warn"><b>Milk must not be sold from:</b> {held.map((h) => `${h.tag}${k ? "" : ` (${h.farmer_name})`} until ${h.withdrawal_ends}`).join("; ")}</p>}
     {due.length > 0 && (<>
       <h3>Due soon</h3>
-      <table><thead><tr><th>Due</th>{!k && <th>Farmer</th>}<th>Animal</th><th>What</th></tr></thead>
-        <tbody>{due.map((d) => <tr key={d.event}><td>{d.next_due} {d.overdue && <span className="tag bad">overdue</span>}</td>{!k && <td>{d.farmer_name}</td>}<td>{d.tag}</td><td>{d.kind} {d.description}</td></tr>)}</tbody></table>
+      <div className="table-wrap"><table><thead><tr><th>Due</th>{!k && <th>Farmer</th>}<th>Animal</th><th>What</th></tr></thead>
+        <tbody>{due.map((d) => <tr key={d.event}><td>{d.next_due} {d.overdue && <span className="tag bad">overdue</span>}</td>{!k && <td>{d.farmer_name}</td>}<td>{d.tag}</td><td>{d.kind} {d.description}</td></tr>)}</tbody></table></div>
     </>)}
     {manage && (<>
       <h3>Record vaccination, treatment, breeding or calving</h3>
@@ -46,11 +46,11 @@ export default function HealthPanel() {
       <Message m={m} />
     </>)}
     <h3>History</h3>
-    <table>
+    <div className="table-wrap"><table>
       <thead><tr><th>Date</th>{!k && <th>Farmer</th>}<th>Animal</th><th>Type</th><th>Details</th><th>Cost</th><th>Withdrawal ends</th><th>Next due</th></tr></thead>
       <tbody>{events.map((e) => (
         <tr key={e.id}><td>{e.date}</td>{!k && <td>{e.farmer_name}</td>}<td>{e.animal_tag}</td><td>{e.kind_label}{e.calf_tag && ` (calf ${e.calf_tag})`}</td><td>{e.description} {e.vet_name && <span className="hint">{e.vet_name}</span>}</td>
           <td>{Number(e.cost) > 0 ? kes(e.cost) : "-"}{e.expense && <span className="hint"> in expenses</span>}</td><td>{e.withdrawal_ends || "-"}</td><td>{e.next_due || "-"}</td></tr>))}</tbody>
-    </table>
+    </table></div>
   </>);
 }

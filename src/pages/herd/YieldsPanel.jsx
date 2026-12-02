@@ -38,11 +38,11 @@ export default function YieldsPanel() {
     </form>
     <p className="hint">Default is the last 30 days.</p>
     <BarList items={ranking.map((r) => ({ label: `${r.tag} ${r.name || ""}`.trim(), value: r.total }))} unit=" L" />
-    <table>
+    <div className="table-wrap"><table>
       <thead><tr><th>Rank</th><th>Cow</th><th>Farmer</th><th>Total litres</th><th>Days milked</th><th>Average per day</th><th /></tr></thead>
       <tbody>{ranking.map((r, i) => (
         <tr key={r.animal}><td>{r.rank}</td><td>{r.tag} {r.name}</td><td>{r.farmer}</td><td>{r.total}</td><td>{r.days}</td><td>{r.average_per_day}</td>
           <td>{i < 3 && <span className="tag good">best</span>}{ranking.length > 3 && i >= ranking.length - 3 && <span className="tag bad">review</span>}</td></tr>))}</tbody>
-    </table>
+    </table></div>
   </>);
 }

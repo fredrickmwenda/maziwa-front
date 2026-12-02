@@ -15,8 +15,8 @@ export default function RatesPage() {
       <label>Effective from<input type="date" value={f.effective_from} onChange={set("effective_from")} /></label>
       <Button>Set price</Button>
     </form>
-    <table><thead><tr><th>From</th><th>Price</th></tr></thead>
-      <tbody>{rows.map((r) => <tr key={r.id}><td>{r.effective_from}</td><td>{kes(r.price_per_litre)}</td></tr>)}</tbody></table>
+    <div className="table-wrap"><table><thead><tr><th>From</th><th>Price</th></tr></thead>
+      <tbody>{rows.map((r) => <tr key={r.id}><td>{r.effective_from}</td><td>{kes(r.price_per_litre)}</td></tr>)}</tbody></table></div>
     <QualityTiers />
   </>);
 }

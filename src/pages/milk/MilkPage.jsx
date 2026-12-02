@@ -45,7 +45,7 @@ export default function MilkPage() {
       {held.length > 0 && <p className="warn">Do not accept milk from: {held.map((h) => `${h.tag} (${h.kind}, until ${h.withdrawal_ends})`).join("; ")}</p>}
       <Message m={m} />
     </>)}
-    <table>
+    <div className="table-wrap"><table>
       <thead><tr><th>Date</th><th>Session</th>{!k && <th>Farmer</th>}{!k && <th>Route</th>}<th>Delivered</th><th>Rejected</th><th>Accepted</th><th>Fat</th><th>Protein</th><th>Bonus/L</th></tr></thead>
       <tbody>{rows.map((r) => (
         <tr key={r.id}><td>{r.date}</td><td>{r.session === "AM" ? "Morning" : "Evening"}</td>{!k && <td>{r.farmer_name}</td>}{!k && <td>{r.route_name || "-"}</td>}
@@ -53,6 +53,6 @@ export default function MilkPage() {
           <td>{Number(r.rejected_litres) > 0 ? <span className="tag bad">{r.rejected_litres} {r.reject_label}</span> : "-"}</td>
           <td><b>{r.accepted_litres}</b></td><td>{r.fat_percent ?? "-"}</td><td>{r.protein_percent ?? "-"}</td>
           <td>{r.bonus_rate ?? "-"}</td></tr>))}</tbody>
-    </table>
+    </table></div>
   </>);
 }

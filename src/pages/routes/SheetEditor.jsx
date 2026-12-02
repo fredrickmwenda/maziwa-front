@@ -35,7 +35,7 @@ export default function SheetEditor({ trip, onClose, onSaved }) {
   if (!lines) return <Message m={m} />;
   return (<>
     <h3>{trip.route_name}: {trip.date} {trip.session_label} {trip.status === "RECEIVED" && <span className="tag good">received, locked</span>}</h3>
-    <table>
+    <div className="table-wrap"><table>
       <thead><tr><th>No.</th><th>Farmer</th><th>Litres</th><th>Fat %</th><th>Protein %</th><th>Rejected L</th><th>Failed alcohol</th></tr></thead>
       <tbody>{lines.map((l) => {
         const v = vals[l.farmer] || {};
@@ -48,7 +48,7 @@ export default function SheetEditor({ trip, onClose, onSaved }) {
       })}
         <tr><td /><td><b>Total delivered</b></td><td><b>{total.toFixed(2)}</b></td><td colSpan={4} /></tr>
       </tbody>
-    </table>
+    </table></div>
     {lines.length === 0 && <p className="hint">No farmers are on this route yet. Assign farmers to it on the Farmers screen.</p>}
     <Message m={m} />
     {!locked && <Button onClick={save}>Save sheet</Button>}{" "}

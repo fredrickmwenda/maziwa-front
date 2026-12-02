@@ -3,9 +3,11 @@ import { api } from "@/api";
 import { useForm, useList } from "@/hooks";
 import { kes } from "@/utils/format";
 import { Button, Message } from "@/components/ui";
+import { useDialogs } from "@/context/DialogContext";
 import RoleCard from "./RoleCard";
 
 export default function TeamPage() {
+  const dlg = useDialogs();
   const [members, loadM] = useList("members/");
   const [roles, loadR] = useList("roles/");
   const [perms] = useList("permissions/");
@@ -31,15 +33,15 @@ export default function TeamPage() {
     </form>
     <p className="hint">If the username already exists (for example the person works for another dairy too), they are added to this dairy with their existing login.</p>
     <Message m={m} />
-    <table>
+    <div className="table-wrap"><table>
       <thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Title</th><th>Salary</th><th>Status</th></tr></thead>
       <tbody>{members.map((x) => (
         <tr key={x.id}><td>{x.full_name}</td><td>{x.username}</td>
           <td>{x.kind === "OWNER" ? "Owner" : <select value={x.role} onChange={(e) => patch(x.id, { role: Number(e.target.value) })}>{custom.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select>}</td>
           <td>{x.job_title}</td>
-          <td>{kes(x.monthly_salary)} <Button variant="alt" onClick={() => { const v = prompt("Monthly salary (KES)", x.monthly_salary); if (v !== null) patch(x.id, { monthly_salary: v }); }}>Edit</Button></td>
+          <td>{kes(x.monthly_salary)} <Button variant="alt" onClick={async () => { const r = await dlg.ask({ title: "Monthly salary", message: x.full_name, fields: [{ name: "monthly_salary", label: "Monthly salary (KES)", type: "number", step: "0.01", defaultValue: x.monthly_salary, required: true }] }); if (r) patch(x.id, r); }}>Edit</Button></td>
           <td>{x.kind === "OWNER" ? "Active" : <Button variant="alt" onClick={() => patch(x.id, { is_active: !x.is_active })}>{x.is_active ? "Deactivate" : "Activate"}</Button>}</td></tr>))}</tbody>
-    </table>
+    </table></div>
 
     <h3>Roles and permissions</h3>
     <p className="hint">Create roles and tick what each role may do. Assign them to members above.</p>

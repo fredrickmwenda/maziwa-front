@@ -40,10 +40,10 @@ export default function ReportsPage() {
       <h3>{data.title}{data.period?.[0] && ` (${data.period[0]} to ${data.period[1]})`}</h3>
       <div className="stats">{Object.entries(data.summary).map(([k, v]) => <StatCard key={k} label={k}>{v === null ? "-" : fmt(Number.isNaN(Number(v)) ? v : Number(v))}</StatCard>)}</div>
       <BarList items={data.chart} />
-      <table>
+      <div className="table-wrap"><table>
         <thead><tr>{data.headers.map((h) => <th key={h}>{h}</th>)}</tr></thead>
         <tbody>{data.rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{fmt(c)}</td>)}</tr>)}</tbody>
-      </table>
+      </table></div>
     </>)}
   </>);
 }

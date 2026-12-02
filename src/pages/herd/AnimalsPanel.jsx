@@ -33,13 +33,13 @@ export default function AnimalsPanel() {
       </form>
       <Message m={m} />
     </>)}
-    <table>
+    <div className="table-wrap"><table>
       <thead><tr>{!k && <th>Farmer</th>}<th>Tag</th><th>Name</th><th>Breed</th><th>Milking</th><th>Last calving</th><th>Expected calving</th><th>Milk withheld until</th><th>Status</th></tr></thead>
       <tbody>{rows.map((a) => (
         <tr key={a.id}>{!k && <td>{a.farmer_name}</td>}<td>{a.tag}</td><td>{a.name}</td><td>{a.breed}</td><td>{a.is_milking ? "Yes" : "No"}</td>
           <td>{a.last_calving || "-"}</td><td>{a.expected_calving || "-"}</td>
           <td>{a.withdrawal_until ? <span className="tag bad">{a.withdrawal_until}</span> : "-"}</td>
           <td>{manage ? <select value={a.status} onChange={(e) => setStatus(a, e.target.value)}><option value="ACTIVE">Active</option><option value="SOLD">Sold</option><option value="DEAD">Dead</option></select> : a.status}</td></tr>))}</tbody>
-    </table>
+    </table></div>
   </>);
 }

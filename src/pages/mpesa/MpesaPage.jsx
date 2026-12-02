@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "@/api";
 import { useForm, useList } from "@/hooks";
 import { kes } from "@/utils/format";
-import { Button, Message } from "@/components/ui";
+import { Button, Message, StatusTag } from "@/components/ui";
 
 export default function MpesaPage() {
   const [cfg, setCfg] = useState(null);
@@ -33,7 +33,7 @@ export default function MpesaPage() {
     <Message m={m} />
     <p className="hint">{cfg.callback_base ? `M-Pesa will call back to ${cfg.callback_base}` : "Warning: the server's PUBLIC_BASE_URL is not set, so M-Pesa confirmations cannot reach it."}</p>
     <h3>M-Pesa transactions <Button variant="alt" onClick={loadTx}>Refresh</Button></h3>
-    <table><thead><tr><th>Date</th><th>Type</th><th>Phone</th><th>Amount</th><th>Status</th><th>Receipt</th><th>Note</th></tr></thead>
-      <tbody>{tx.map((x) => <tr key={x.id}><td>{String(x.created).slice(0, 16).replace("T", " ")}</td><td>{x.kind}</td><td>{x.phone}</td><td>{kes(x.amount)}</td><td>{x.status}</td><td>{x.receipt}</td><td className="hint">{x.result_desc}</td></tr>)}</tbody></table>
+    <div className="table-wrap"><table><thead><tr><th>Date</th><th>Type</th><th>Phone</th><th>Amount</th><th>Status</th><th>Receipt</th><th>Note</th></tr></thead>
+      <tbody>{tx.map((x) => <tr key={x.id}><td>{String(x.created).slice(0, 16).replace("T", " ")}</td><td>{x.kind}</td><td>{x.phone}</td><td>{kes(x.amount)}</td><td><StatusTag status={x.status} /></td><td>{x.receipt}</td><td className="hint">{x.result_desc}</td></tr>)}</tbody></table></div>
   </>);
 }

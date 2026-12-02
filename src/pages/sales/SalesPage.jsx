@@ -2,12 +2,14 @@ import { useState } from "react";
 import { api } from "@/api";
 import { useForm, useList } from "@/hooks";
 import { clean, kes, today } from "@/utils/format";
-import { Button, Message, StatCard } from "@/components/ui";
+import { Button, Message, StatCard, StatusTag } from "@/components/ui";
 import { useAuth } from "@/context/AuthContext";
+import { useDialogs } from "@/context/DialogContext";
 
 const STATUS = { PAID: "Paid", PART: "Part paid", UNPAID: "Unpaid" };
 
 export default function SalesPage() {
+  const dlg = useDialogs();
   const { can } = useAuth();
   const manage = can("sales.manage");
   const [sales, load] = useList("sales/");
@@ -18,9 +20,11 @@ export default function SalesPage() {
   const run = async (fn) => { try { await fn(); } catch (er) { setM({ err: 1, text: er.message }); } };
   const addBuyer = (e) => { e.preventDefault(); run(async () => { await api("buyers/", "POST", b); e.target.reset(); setB({}); loadB(); }); };
   const addSale = (e) => { e.preventDefault(); run(async () => { await api("sales/", "POST", clean(f)); e.target.reset(); setF({ date: today() }); setM({ text: "Sale recorded" }); load(); }); };
-  const receive = (s) => {
-    const amount = prompt(`Money received from ${s.buyer_name} (balance ${s.balance})`, s.balance);
-    if (amount) run(async () => { await api(`sales/${s.id}/receive/`, "POST", { amount }); load(); });
+  const receive = async (s) => {
+    const r = await dlg.ask({ title: "Record payment from buyer", message: `${s.buyer_name}: balance ${kes(s.balance)}`, confirmText: "Save payment",
+      fields: [{ name: "amount", label: "Amount received (KES)", type: "number", step: "0.01", defaultValue: s.balance, required: true },
+        { name: "reference", label: "Reference (optional)" }] });
+    if (r) run(async () => { await api(`sales/${s.id}/receive/`, "POST", r); load(); });
   };
   const total = sales.reduce((t, s) => t + Number(s.total), 0), owed = sales.reduce((t, s) => t + Number(s.balance), 0);
   return (<>
@@ -46,12 +50,12 @@ export default function SalesPage() {
       </form>
     </>)}
     <Message m={m} />
-    <table>
+    <div className="table-wrap"><table>
       <thead><tr><th>Date</th><th>Buyer</th><th>Litres</th><th>Price/L</th><th>Total</th><th>Received</th><th>Balance</th><th>Status</th><th /></tr></thead>
       <tbody>{sales.map((s) => (
         <tr key={s.id}><td>{s.date}</td><td>{s.buyer_name}<div className="hint">{s.reference}</div></td><td>{s.litres}</td><td>{s.price_per_litre}</td>
-          <td>{kes(s.total)}</td><td>{kes(s.amount_received)}</td><td>{kes(s.balance)}</td><td>{STATUS[s.status]}</td>
+          <td>{kes(s.total)}</td><td>{kes(s.amount_received)}</td><td>{kes(s.balance)}</td><td><StatusTag status={s.status} labels={STATUS} /></td>
           <td>{manage && s.status !== "PAID" && <Button variant="alt" onClick={() => receive(s)}>Record payment</Button>}</td></tr>))}</tbody>
-    </table>
+    </table></div>
   </>);
 }

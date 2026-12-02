@@ -44,10 +44,10 @@ export default function CashSalePanel() {
     <Message m={m} />
     {m?.receipt && <Button variant="alt" onClick={() => receipt(m.receipt, "latest")}>Print receipt</Button>}
     <h3>Recent cash sales</h3>
-    <table><thead><tr><th>Receipt</th><th>Date</th><th>Customer</th><th>Items</th><th>Total</th><th /></tr></thead>
+    <div className="table-wrap"><table><thead><tr><th>Receipt</th><th>Date</th><th>Customer</th><th>Items</th><th>Total</th><th /></tr></thead>
       <tbody>{sales.map((s) => (
         <tr key={s.id}><td>{s.receipt_no}</td><td>{day(s.created)}</td><td>{s.customer_name || "Walk-in"}</td>
           <td>{s.lines.map((l) => `${l.product_name} x ${l.quantity}`).join(", ")}</td><td>{kes(s.total)}</td>
-          <td><Button variant="alt" onClick={() => receipt(s.id, s.receipt_no)}>Receipt</Button></td></tr>))}</tbody></table>
+          <td><Button variant="alt" onClick={() => receipt(s.id, s.receipt_no)}>Receipt</Button></td></tr>))}</tbody></table></div>
   </>);
 }

@@ -22,7 +22,7 @@ export default function StockTakePanel() {
   return (<>
     <h3>Count the stock</h3>
     <p className="hint">Enter what you counted. Leave a product blank to skip it.</p>
-    <table>
+    <div className="table-wrap"><table>
       <thead><tr><th>Product</th><th>System says</th><th>Counted</th><th>Difference</th></tr></thead>
       <tbody>{products.map((p) => {
         const c = counts[p.id];
@@ -31,14 +31,14 @@ export default function StockTakePanel() {
           <td><input type="number" step="0.01" value={c ?? ""} onChange={(e) => setCounts({ ...counts, [p.id]: e.target.value })} /></td>
           <td>{diff === null ? "" : <span className={diff === 0 ? "tag good" : "tag bad"}>{diff > 0 ? "+" : ""}{diff}</span>}</td></tr>);
       })}</tbody>
-    </table>
+    </table></div>
     <form onSubmit={(e) => { e.preventDefault(); save(); }}>
       <label>Notes<input value={notes} onChange={(e) => setNotes(e.target.value)} /></label>
       <Button>Save stock take</Button>
     </form>
     <Message m={m} />
     <h3>Past stock takes</h3>
-    <table><thead><tr><th>Date</th><th>Products counted</th><th>Value of differences</th><th>Notes</th></tr></thead>
-      <tbody>{takes.map((t) => <tr key={t.id}><td>{day(t.created)}</td><td>{t.lines.length}</td><td>{kes(t.total_variance_value)}</td><td>{t.notes}</td></tr>)}</tbody></table>
+    <div className="table-wrap"><table><thead><tr><th>Date</th><th>Products counted</th><th>Value of differences</th><th>Notes</th></tr></thead>
+      <tbody>{takes.map((t) => <tr key={t.id}><td>{day(t.created)}</td><td>{t.lines.length}</td><td>{kes(t.total_variance_value)}</td><td>{t.notes}</td></tr>)}</tbody></table></div>
   </>);
 }
